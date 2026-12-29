@@ -1,0 +1,95 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b2a">
+  <title>Stockroom | Supermarket stock</title>
+  <link rel="stylesheet" href="{% static 'web/app.css' %}">
+  <script src="{% static 'web/app.js' %}" defer></script>
+</head>
+<body>
+  <section id="login-screen" class="login-screen" hidden>
+    <div class="login-card">
+      <div class="brand-mark">S</div>
+      <p class="eyebrow">SUPERMARKET STOCK</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to check stock and log today’s movements.</p>
+      <form id="login-form" class="stack">
+        <label>Username<input name="username" autocomplete="username" required autofocus></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button class="button primary full" type="submit">Sign in <span>→</span></button>
+      </form>
+      <p class="login-foot">Stockroom works on the shop network, even when the internet is down.</p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Stockroom home"><span class="brand-mark small">S</span><span>stockroom<small>SUPERMARKET STOCK</small></span></a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-link" data-view="items"><span class="nav-icon">▦</span>Items <span id="item-nav-count" class="nav-count"></span></button>
+        <button class="nav-link" data-view="movements"><span class="nav-icon">↗</span>Stock log</button>
+        <button class="nav-link" data-view="reports"><span class="nav-icon">▤</span>Reports</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="offline-indicator"><span class="pulse-dot"></span><span>Shop network ready<small>Local stock database</small></span></div>
+        <div class="user-card"><div id="user-avatar" class="avatar">S</div><div class="user-meta"><strong id="user-name">Staff</strong><small id="user-role">Staff</small></div><button id="logout-button" class="icon-button" title="Sign out" aria-label="Sign out">↪</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p id="page-kicker" class="eyebrow">STORE SNAPSHOT</p><h1 id="page-title">Overview</h1></div>
+        <div class="topbar-actions"><span id="today-label" class="today-label"></span><button id="quick-receive" class="button primary" hidden><span>＋</span> Receive stock</button></div>
+      </header>
+
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <section id="view-dashboard" class="view-section">
+        <div class="welcome-row"><div><h2>Your store, at a glance.</h2><p class="muted">A clear picture of what’s on the shelves and what needs a look.</p></div><button class="button secondary" data-view="items">Browse items <span>→</span></button></div>
+        <div id="dashboard-metrics" class="metric-grid"></div>
+        <div class="dashboard-grid">
+          <article class="panel activity-panel"><div class="panel-heading"><div><p class="eyebrow">LATEST UPDATES</p><h3>Recent stock log</h3></div><button class="text-button" data-view="movements">View all →</button></div><div id="dashboard-movements" class="activity-list"></div></article>
+          <article class="panel attention-panel"><div class="panel-heading"><div><p class="eyebrow">NEEDS ATTENTION</p><h3>Stock alerts</h3></div><span class="alert-spark">✳</span></div><div id="dashboard-alerts" class="alert-list"></div></article>
+        </div>
+      </section>
+
+      <section id="view-items" class="view-section" hidden>
+        <div class="section-toolbar"><div><h2>Item catalogue</h2><p class="muted">Search by item name, code, barcode or category.</p></div><button id="new-item-button" class="button primary" hidden>＋ Add item</button></div>
+        <div class="filter-bar"><label class="search-box"><span>⌕</span><input id="item-search" type="search" placeholder="Search items, codes, barcode…" autocomplete="off"></label><select id="item-status"><option value="">All stock</option><option value="low">Low stock</option><option value="expired">Expired batches</option><option value="expiring">Expiring soon</option></select><select id="item-visibility" hidden><option value="">Active items</option><option value="all">Include inactive items</option></select><button id="clear-item-filter" class="text-button">Clear filters</button></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>ITEM</th><th>CODE / BARCODE</th><th>LOCATION</th><th>SELLABLE</th><th>PRICE</th><th>STATUS</th><th></th></tr></thead><tbody id="items-table"></tbody></table></div><div id="items-empty" class="empty-state" hidden><span>▦</span><strong>No items found</strong><p>Try another search or clear the filters.</p></div><div id="items-pagination" class="pagination"></div></div>
+      </section>
+
+      <section id="view-movements" class="view-section" hidden>
+        <div class="section-toolbar"><div><h2>Stock movement log</h2><p class="muted">A permanent record of received, sold, damaged, expired and corrected stock.</p></div><button id="log-movement-button" class="button primary">＋ Log movement</button></div>
+        <div class="filter-bar"><label class="search-box"><span>⌕</span><input id="movement-search" type="search" placeholder="Filter by item or code…"></label><select id="movement-type"><option value="">Every movement</option><option value="received">Received</option><option value="sold">Sold</option><option value="damaged">Damaged</option><option value="expired">Expired</option><option value="correction">Correction</option></select><input id="movement-from" type="date" aria-label="From date"><input id="movement-to" type="date" aria-label="To date"></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>STOCK DATE</th><th>ITEM</th><th>MOVEMENT</th><th>CHANGE</th><th>BATCH</th><th>RECORDED BY</th><th>REASON</th></tr></thead><tbody id="movements-table"></tbody></table></div><div id="movements-empty" class="empty-state" hidden><span>↗</span><strong>No movements yet</strong><p>Log a receipt or stock movement to start the history.</p></div><div id="movements-pagination" class="pagination"></div></div>
+      </section>
+
+      <section id="view-reports" class="view-section" hidden>
+        <div class="section-toolbar"><div><h2>Reports &amp; imports</h2><p class="muted">Excel workbooks with period movements, expiry batches and a current stock snapshot.</p></div></div>
+        <div class="reports-grid">
+          <article class="panel report-card"><div class="report-icon teal">▤</div><p class="eyebrow">EXPORT TO EXCEL</p><h3>Build a stock report</h3><p class="muted">Download a formatted workbook for a week, a month or a date range.</p><div class="export-controls"><select id="export-period"><option value="week">This week · Mon–Sun</option><option value="month" selected>This month</option><option value="custom">Choose dates</option></select><div id="custom-range" class="date-range" hidden><input id="export-from" type="date" aria-label="Report start date"><input id="export-to" type="date" aria-label="Report end date"></div><button id="export-button" class="button primary">Download .xlsx <span>↗</span></button></div></article>
+          <article class="panel report-card"><div class="report-icon amber">⇧</div><p class="eyebrow">IMPORT STOCK</p><h3>Bring in an Excel file</h3><p class="muted">Preview every row before saving. One invalid row stops the entire import.</p><div id="import-controls" class="export-controls" hidden><a class="text-button" href="/api/imports/template/">Get a blank template ↓</a><label class="file-picker"><input id="import-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span>Choose .xlsx workbook</span></label><button id="preview-import-button" class="button secondary" disabled>Preview import</button></div><p id="import-feedback" class="import-feedback"></p></article>
+        </div>
+        <article id="admin-tools" class="panel admin-tools" hidden><div class="panel-heading"><div><p class="eyebrow">ADMIN TOOLS</p><h3>Team &amp; alerts</h3></div></div><div class="admin-grid"><form id="user-create-form" class="inline-form"><h4>Add a staff account</h4><div class="form-grid"><label>Username<input name="username" required minlength="3"></label><label>Email<input name="email" type="email" required></label><label>First name<input name="first_name"></label><label>Last name<input name="last_name"></label><label>Password<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><label>Role<select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></label></div><button class="button primary" type="submit">Create account</button></form><form id="alert-settings-form" class="inline-form"><h4>Expiry warning</h4><p class="muted">Show a batch alert this many days before its expiry date.</p><label>Warn before expiry<input name="expiry_warning_days" type="number" min="1" max="365" required></label><button class="button secondary" type="submit">Save alert period</button></form></div><div class="panel-heading import-history-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h3>Excel import history</h3></div></div><div id="import-history" class="import-history"></div></article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="item-dialog" class="dialog"><form id="item-form" class="dialog-card"><div class="dialog-heading"><div><p class="eyebrow">CATALOGUE</p><h2 id="item-dialog-title">Add an item</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div><div class="form-grid"><label>Item code<input name="code" required maxlength="64" autocomplete="off"></label><label>Item name<input name="name" required maxlength="160"></label><label>Barcode<input name="barcode" maxlength="128" inputmode="numeric"></label><label>Category<input name="category" value="General" maxlength="100"></label><label>Unit price<input name="price" type="number" min="0" step="0.01" value="0" required></label><label>Shelf location<input name="shelf_location" maxlength="120" placeholder="A1-02"></label><label>Low-stock level<input name="low_stock_level" type="number" min="0" step="1" value="0" required></label><label class="check-field"><input name="is_active" type="checkbox" checked> Active item</label></div><p class="muted small-note">New stock is logged separately so every batch and quantity change stays in the history.</p><p class="form-error" data-error></p><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Cancel</button><button class="button primary" type="submit">Save item</button></div></form></dialog>
+
+  <dialog id="movement-dialog" class="dialog"><form id="movement-form" class="dialog-card"><div class="dialog-heading"><div><p class="eyebrow">STOCK LOG</p><h2>Record a movement</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div><div class="form-grid"><label class="span-two">Find item<input id="movement-item-search" type="search" placeholder="Type an item name, code or barcode…" autocomplete="off"><select name="item" required></select></label><label>Movement type<select name="type"><option value="received">Received</option><option value="sold">Sold</option><option value="damaged">Damaged</option><option value="expired">Expired</option><option value="correction" class="admin-only-option">Correction</option></select></label><label>Quantity<input name="quantity" type="number" step="1" required></label><label>Stock date<input name="stock_date" type="date" required></label><label class="expiry-field">Batch expiry<input name="expiry_date" type="date"></label><label class="span-two">Reason<input name="reason" maxlength="250" placeholder="Optional for received or sold stock"></label></div><p class="muted small-note">Stock-out movements use earliest-expiry batches first. Corrections can add or remove stock and need an admin account.</p><p class="form-error" data-error></p><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Cancel</button><button class="button primary" type="submit">Save movement</button></div></form></dialog>
+
+  <dialog id="batches-dialog" class="dialog"><div class="dialog-card"><div class="dialog-heading"><div><p class="eyebrow">BATCH BREAKDOWN</p><h2 id="batches-title">Stock batches</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div><div id="batches-content" class="table-scroll"></div><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Done</button></div></div></dialog>
+
+  <dialog id="import-dialog" class="dialog"><div class="dialog-card"><div class="dialog-heading"><div><p class="eyebrow">REVIEW FIRST</p><h2>Import preview</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div><div id="import-preview-content"></div><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Cancel</button><button id="commit-import-button" class="button primary">Confirm import</button></div></div></dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
